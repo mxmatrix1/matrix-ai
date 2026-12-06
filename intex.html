@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>MATRIX AI</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f8fc;color:#202033}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;height:100dvh;overflow:hidden}
+.sidebar{width:270px;background:#eef0f6;padding:15px;display:flex;flex-direction:column;flex-shrink:0;transition:.25s;z-index:5}
+.logo{font-size:25px;font-weight:800;letter-spacing:2px;padding:12px 8px 22px}
+.newchat{background:#202033;color:white;border-radius:12px;padding:13px;text-align:left;margin-bottom:15px}
+.navbtn{padding:12px;border-radius:10px;text-align:left;background:transparent;color:#333;margin:3px 0;width:100%}
+.navbtn:hover,.history-item:hover{background:#dfe2eb}
+.history-title{font-size:12px;color:#777;margin:18px 8px 8px}
+.history{overflow-y:auto;flex:1}
+.history-item{padding:11px;border-radius:9px;display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-size:14px}
+.history-item.active{background:#dfe2eb}
+.history-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.delete-chat{background:transparent;color:#888;padding:0 5px}
+.sidebar-bottom{border-top:1px solid #d5d8e2;padding-top:10px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e8e9ef;background:#fff}
+.menu{background:transparent;font-size:22px;padding:7px}
+.top-title{font-weight:bold;letter-spacing:1px}
+.page{flex:1;overflow-y:auto;padding:20px}
+.welcome{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.welcome h1{font-size:36px;margin-bottom:12px}
+.welcome p{color:#777}
+.chat{max-width:820px;margin:auto;padding-bottom:20px}
+.message{margin:20px 0;display:flex;flex-direction:column;align-items:flex-start}
+.message.user{align-items:flex-end}
+.bubble{max-width:min(85%,700px);padding:13px 16px;border-radius:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:#25253a;color:white;border-bottom-right-radius:5px}
+.assistant .bubble{background:#fff;border:1px solid #e8e9ef;border-bottom-left-radius:5px}
+.message img{max-width:260px;max-height:260px;object-fit:contain;border-radius:12px;margin-bottom:8px}
+.actions{display:flex;gap:8px;margin-top:7px}
+.actions button{background:#fff;border:1px solid #e4e5ec;border-radius:8px;padding:6px 10px;color:#555;font-size:13px}
+.actions button.selected{background:#e3e8ff;color:#303b99}
+.composer-wrap{padding:12px 18px 15px;background:#f7f8fc}
+.composer{max-width:820px;margin:auto;background:white;border:1px solid #dddfe8;border-radius:18px;padding:10px;box-shadow:0 3px 15px #00000008}
+.image-preview{display:none;padding:5px 8px}
+.image-preview img{width:75px;height:75px;object-fit:cover;border-radius:10px}
+.image-preview button{background:#eee;border-radius:50%;padding:5px;margin-left:5px}
+textarea{width:100%;border:0;outline:0;resize:none;min-height:45px;max-height:150px;padding:10px;background:transparent}
+.composer-bottom{display:flex;justify-content:space-between;align-items:center;padding:4px}
+.toolbtn{background:#f0f1f6;padding:9px 12px;border-radius:10px;color:#333}
+.send{background:#25253a;color:white;padding:10px 16px;border-radius:11px}
+.send:disabled{opacity:.5}
+.note{text-align:center;color:#999;font-size:11px;margin-top:8px}
+.hidden{display:none!important}
+.panel{max-width:700px;margin:20px auto;background:white;padding:22px;border-radius:16px;border:1px solid #e8e9ef}
+.panel h2{margin-bottom:18px}
+.panel p{color:#666;line-height:1.6;margin:10px 0}
+.stat{background:#f5f6fa;padding:16px;border-radius:12px;margin:12px 0}
+.progress{height:10px;background:#e6e7ed;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;width:0;background:#5555d9}
+.plan{border:1px solid #ddd;padding:17px;border-radius:13px;margin:12px 0}
+.plan button,.primary{background:#25253a;color:white;padding:11px 16px;border-radius:10px;margin-top:10px}
+.field{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
+.mobile-overlay{display:none}
+@media(max-width:700px){
+ .sidebar{position:absolute;top:0;bottom:0;left:0;transform:translateX(-105%);box-shadow:5px 0 25px #0002}
+ .sidebar.open{transform:translateX(0)}
+ .mobile-overlay.show{display:block;position:absolute;inset:0;background:#0005;z-index:4}
+ .page{padding:12px}
+ .welcome h1{font-size:30px}
+ .bubble{max-width:92%}
+ .composer-wrap{padding:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="mobile-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+ <div class="logo">MATRIX</div>
+
+ <button class="newchat" onclick="newChat()">＋ New chat</button>
+
+ <button class="navbtn" onclick="showPage('home')">⌂ Home</button>
+ <button class="navbtn" onclick="showPage('usage')">◷ Usage</button>
+ <button class="navbtn" onclick="showPage('membership')">◇ Membership</button>
+ <button class="navbtn" onclick="showPage('account')">⚙ Account settings</button>
+
+ <div class="history-title">RECENT CHATS</div>
+ <div class="history" id="history"></div>
+
+ <div class="sidebar-bottom">
+  <button class="navbtn" onclick="showPage('account')">👤 My account</button>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <button class="menu" onclick="toggleSidebar()">☰</button>
+  <div class="top-title" id="topTitle">MATRIX</div>
+  <button class="menu" onclick="newChat()">＋</button>
+ </header>
+
+ <div class="page" id="page">
+  <div class="welcome" id="welcome">
+   <h1>Welcome to MATRIX</h1>
+   <p>Your AI assistant. Ask anything.</p>
+  </div>
+  <div class="chat" id="chat"></div>
+ </div>
+
+ <div class="composer-wrap" id="composerWrap">
+  <div class="composer">
+   <div class="image-preview" id="imagePreview">
+    <img id="previewImg" alt="Selected image">
+    <button onclick="removeSelectedImage()">✕</button>
+   </div>
+
+   <textarea id="promptBox" placeholder="Message MATRIX..." rows="1"></textarea>
+
+   <div class="composer-bottom">
+    <div>
+     <button class="toolbtn" onclick="document.getElementById('imageInput').click()">＋ Image</button>
+     <input type="file" id="imageInput" accept="image/*" hidden>
+    </div>
+    <button class="send" id="sendButton" onclick="sendMessage()">➤</button>
+   </div>
+  </div>
+  <div class="note">MATRIX AI • Powered by OpenAI</div>
+ </div>
+</main>
+</div>
+
+<script>
+const CHAT_KEY="banglaGPTChats";
+const PLAN_KEY="banglaGPTPlan";
+const USAGE_KEY="matrixUsage";
+const NAME_KEY="matrixNickname";
+
+const LIMITS={
+ Free:10000,
+ Pro:100000,
+ Premium:500000
+};
+
+let chats=JSON.parse(localStorage.getItem(CHAT_KEY)||"[]");
+let plan=localStorage.getItem(PLAN_KEY)||"Free";
+let usage=JSON.parse(localStorage.getItem(USAGE_KEY)||'{"count":0,"characters":0,"date":""}');
+let activeChatId=null;
+let selectedImage=null;
+let matrixSending=false;
+let currentPage="home";
+
+function saveChats(){
+ localStorage.setItem(CHAT_KEY,JSON.stringify(chats));
+}
+
+function saveUsage(){
+ localStorage.setItem(USAGE_KEY,JSON.stringify(usage));
+}
+
+function initUsage(){
+ const today=new Date().toISOString().slice(0,10);
+ if(usage.date!==today){
+  usage={count:0,characters:0,date:today};
+  saveUsage();
+ }
+}
+
+function currentChat(){
+ return chats.find(c=>c.id===activeChatId);
+}
+
+function newChat(){
+ const chat={
+  id:Date.now().toString(),
+  title:"New chat",
+  messages:[]
+ };
+ chats.unshift(chat);
+ activeChatId=chat.id;
+ saveChats();
+ showPage("home");
+ renderAll();
+ closeSidebarMobile();
+}
+
+function openChat(id){
+ activeChatId=id;
+ showPage("home");
+ renderAll();
+ closeSidebarMobile();
+}
+
+function deleteChat(id){
+ if(!confirm("Delete this conversation?"))return;
+ chats=chats.filter(c=>c.id!==id);
+ if(activeChatId===id)activeChatId=null;
+ saveChats();
+ renderAll();
+}
+
+function renderHistory(){
+ const history=document.getElementById("history");
+ history.innerHTML="";
+ chats.forEach(c=>{
+  const item=document.createElement("div");
+  item.className="history-item"+(c.id===activeChatId?" active":"");
+
+  const name=document.createElement("span");
+  name.className="history-name";
+  name.textContent=c.title||"New chat";
+  name.onclick=()=>openChat(c.id);
+
+  const del=document.createElement("button");
+  del.className="delete-chat";
+  del.textContent="✕";
+  del.onclick=e=>{
+   e.stopPropagation();
+   deleteChat(c.id);
+  };
+
+  item.append(name,del);
+  history.appendChild(item);
+ });
+}
+
+function renderMessages(){
+ const chat=currentChat();
+ const box=document.getElementById("chat");
+ const welcome=document.getElementById("welcome");
+ box.innerHTML="";
+
+ if(!chat||!chat.messages.length){
+  welcome.classList.remove("hidden");
+  return;
+ }
+
+ welcome.classList.add("hidden");
+
+ chat.messages.forEach(message=>{
+  const row=document.createElement("div");
+  row.className="message "+message.role;
+
+  if(message.image){
+   const img=document.createElement("img");
+   img.src=message.image;
+   img.alt="Uploaded image";
+   row.appendChild(img);
+  }
+
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=message.text||"";
+  row.appendChild(bubble);
+
+  if(message.role==="assistant"&&!message.pending){
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const copy=document.createElement("button");
+   copy.textContent="▢ Copy";
+   copy.onclick=()=>copyText(message.text);
+
+   const like=document.createElement("button");
+   like.textContent="👍";
+   if(message.feedback==="like")like.classList.add("selected");
+   like.onclick=()=>setFeedback(message,"like");
+
+   const dislike=document.createElement("button");
+   dislike.textContent="👎";
+   if(message.feedback==="dislike")dislike.classList.add("selected");
+   dislike.onclick=()=>setFeedback(message,"dislike");
+
+   actions.append(copy,like,dislike);
+   row.appendChild(actions);
+  }
+
+  box.appendChild(row);
+ });
+
+ document.getElementById("page").scrollTop=
+ document.getElementById("page").scrollHeight;
+}
+
+function setFeedback(message,value){
+ message.feedback=message.feedback===value?null:value;
+ saveChats();
+ renderMessages();
+}
+
+async function copyText(text){
+ try{
+  await navigator.clipboard.writeText(text);
+  alert("Copied!");
+ }catch(e){
+  const input=document.createElement("textarea");
+  input.value=text;
+  document.body.appendChild(input);
+  input.select();
+  document.execCommand("copy");
+  input.remove();
+  alert("Copied!");
+ }
+}
+
+function renderAll(){
+ renderHistory();
+ renderMessages();
+}
+
+function showPage(page){
+ currentPage=page;
+ const pageBox=document.getElementById("page");
+ const composer=document.getElementById("composerWrap");
+ const title=document.getElementById("topTitle");
+
+ document.getElementById("chat").innerHTML="";
+ document.getElementById("welcome").classList.add("hidden");
+ composer.classList.toggle("hidden",page!=="home");
+
+ if(page==="home"){
+  title.textContent="MATRIX";
+  renderMessages();
+  closeSidebarMobile();
+  return;
+ }
+
+ closeSidebarMobile();
+
+ if(page==="usage"){
+  title.textContent="Usage";
+  initUsage();
+  const limit=LIMITS[plan]||LIMITS.Free;
+  const percent=Math.min(100,usage.count/limit*100);
+  pageBox.innerHTML=`
+   <div class="panel">
+    <h2>Usage</h2>
+    <div class="stat">
+     <p>Current plan: <b>${escapeHTML(plan)}</b></p>
+     <h2>${usage.count} / ${limit} messages</h2>
+     <div class="progress"><div style="width:${percent}%"></div></div>
+    </div>
+    <div class="stat">
+     <p>Characters used today</p>
+     <h2>${usage.characters.toLocaleString()}</h2>
+    </div>
+    <p>Your usage counter is stored on this device.</p>
+   </div>`;
+ }
+
+ if(page==="membership"){
+  title.textContent="Membership";
+  pageBox.innerHTML=`
+   <div class="panel">
+    <h2>Choose your plan</h2>
+    <div class="plan">
+     <h3>Free</h3><p>10,000 messages per day limit setting.</p>
+     <b>৳0</b><br>
+     <button onclick="choosePlan('Free')">Select Free</button>
+    </div>
+    <div class="plan">
+     <h3>Pro</h3><p>Higher demo usage allowance.</p>
+     <b>৳299 / month</b><br>
+     <button onclick="choosePlan('Pro')">Select Pro</button>
+    </div>
+    <div class="plan">
+     <h3>Premium</h3><p>Highest demo usage allowance.</p>
+     <b>৳599 / month</b><br>
+     <button onclick="choosePlan('Premium')">Select Premium</button>
+    </div>
+    <p>Membership selection is currently a demo. No real payment is collected.</p>
+   </div>`;
+ }
+
+ if(page==="account"){
+  title.textContent="Account settings";
+  const nickname=localStorage.getItem(NAME_KEY)||"";
+  pageBox.innerHTML=`
+   <div class="panel">
+    <h2>Account settings</h2>
+    <p>Your display name</p>
+    <input class="field" id="nickname" placeholder="Enter your name" value="${escapeHTML(nickname)}">
+    <button class="primary" onclick="saveNickname()">Save changes</button>
+    <div class="stat">
+     <p>Current plan: <b>${escapeHTML(plan)}</b></p>
+     <p>App: MATRIX AI</p>
+    </div>
+   </div>`;
+ }
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+function saveNickname(){
+ const value=document.getElementById("nickname").value.trim();
+ localStorage.setItem(NAME_KEY,value);
+ alert("Account settings saved!");
+}
+
+function choosePlan(value){
+ if(value==="Free"){
+  plan=value;
+  localStorage.setItem(PLAN_KEY,plan);
+  alert("Free plan selected.");
+  showPage("membership");
+  return;
+ }
+ alert("This is a demo membership. Real payments are not connected yet.");
+}
+
+function toggleSidebar(){
+ const sidebar=document.getElementById("sidebar");
+ sidebar.classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+function closeSidebarMobile(){
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("overlay").classList.remove("show");
+}
+
+function removeSelectedImage(){
+ selectedImage=null;
+ document.getElementById("imagePreview").style.display="none";
+ document.getElementById("previewImg").src="";
+ document.getElementById("imageInput").value="";
+}
+
+document.getElementById("imageInput").addEventListener("change",event=>{
+ const file=event.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas");
+   const max=1200;
+   const scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   selectedImage=canvas.toDataURL("image/jpeg",0.75);
+   document.getElementById("previewImg").src=selectedImage;
+   document.getElementById("imagePreview").style.display="block";
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+});
+
+document.getElementById("promptBox").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
+
+async function sendMessage(){
+ if(matrixSending)return;
+
+ const promptBox=document.getElementById("promptBox");
+ const text=promptBox.value.trim();
+
+ if(!text&&!selectedImage)return;
+
+ initUsage();
+
+ const limit=LIMITS[plan]||LIMITS.Free;
+ if(usage.count>=limit){
+  alert("Your "+plan+" usage limit has been reached.");
+  return;
+ }
+
+ if(!currentChat())newChat();
+
+ const chat=currentChat();
+ const imageToSend=selectedImage;
+ const messageText=text||"Please analyze this image.";
+
+ const userMessage={
+  role:"user",
+  text:messageText,
+  image:imageToSend||null
+ };
+
+ chat.messages.push(userMessage);
+
+ if(chat.messages.length===1){
+  chat.title=messageText.slice(0,35);
+ }
+
+ const pendingMessage={
+  role:"assistant",
+  text:"MATRIX is thinking...",
+  pending:true,
+  feedback:null
+ };
+
+ chat.messages.push(pendingMessage);
+
+ promptBox.value="";
+ removeSelectedImage();
+
+ matrixSending=true;
+ const sendButton=document.getElementById("sendButton");
+ sendButton.disabled=true;
+ sendButton.textContent="...";
+
+ saveChats();
+ renderAll();
+
+ try{
+  const conversation=chat.messages
+   .filter(message=>message!==pendingMessage)
+   .slice(-12)
+   .map((message,index,array)=>({
+    role:message.role,
+    text:message.text||"",
+    image:index===array.length-1?message.image||null:null
+   }));
+
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:conversation})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||"AI request failed.");
+  }
+
+  pendingMessage.text=data.reply||"MATRIX couldn't generate a response.";
+  pendingMessage.pending=false;
+
+  usage.count++;
+  usage.characters+=messageText.length+pendingMessage.text.length;
+  saveUsage();
+
+ }catch(error){
+  console.error("MATRIX error:",error);
+  pendingMessage.text=
+   "Sorry! MATRIX couldn't connect to the AI service.\n\n"+
+   error.message;
+  pendingMessage.pending=false;
+ }
+
+ saveChats();
+ renderAll();
+
+ matrixSending=false;
+ sendButton.disabled=false;
+ sendButton.textContent="➤";
+}
+
+initUsage();
+renderAll();
+</script>
+</body>
+</html>
