@@ -1,0 +1,1034 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>MATRIX</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f8fc;color:#202033}
+button,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;height:100dvh;overflow:hidden}
+
+.sidebar{
+ width:270px;background:white;border-right:1px solid #eee;
+ padding:18px;display:flex;flex-direction:column;
+ position:relative;z-index:5;transition:.25s;flex-shrink:0
+}
+.brand{font-size:26px;font-weight:800;color:#7149df;margin:8px 0 25px}
+.newchat,.sidebtn{
+ width:100%;padding:12px;border-radius:12px;
+ background:#f2efff;color:#6540cb;text-align:left;margin-bottom:10px
+}
+.history-title{font-size:12px;color:#888;margin:18px 0 10px}
+.history{overflow:auto;flex:1}
+.chat-item{
+ padding:11px;border-radius:9px;margin-bottom:5px;
+ font-size:14px;cursor:pointer;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;
+ user-select:none;-webkit-user-select:none;
+ -webkit-touch-callout:none;touch-action:pan-y
+}
+.chat-item:hover,.chat-item.active{background:#f1edff;color:#6945d0}
+.profile{border-top:1px solid #eee;padding-top:12px}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+ height:65px;background:white;border-bottom:1px solid #eee;
+ display:flex;align-items:center;padding:0 18px;gap:15px;flex-shrink:0
+}
+.menu{font-size:23px;background:none;color:#555}
+.topbrand{font-size:20px;font-weight:bold;color:#7048d8}
+.account{
+ margin-left:auto;background:#f1edff;color:#6540cb;
+ padding:9px 13px;border-radius:20px
+}
+.content{flex:1;overflow:auto;padding:25px 16px}
+.welcome{text-align:center;margin:65px auto 30px;max-width:600px}
+.welcome h1{font-size:30px;margin-bottom:12px}
+.gradient{color:#754de1}
+.welcome p{color:#777;line-height:1.6}
+.messages{max-width:800px;margin:auto}
+.message{
+ padding:14px 17px;border-radius:15px;margin:12px 0;
+ max-width:85%;line-height:1.55;white-space:pre-wrap;
+ overflow-wrap:anywhere
+}
+.user{background:#7149df;color:white;margin-left:auto}
+.bot{background:white;border:1px solid #eee;margin-right:auto}
+
+/* RESPONSE BUTTONS */
+.response-actions{
+ display:flex;align-items:center;gap:9px;margin-top:10px
+}
+.action-btn{
+ width:36px;height:34px;border-radius:9px;
+ background:#f3f1f8;color:#777;
+ display:grid;place-items:center;
+ transition:.2s
+}
+.action-btn:hover{background:#e9e2ff;color:#7149df}
+.action-btn.selected{background:#e9e2ff;color:#7149df}
+.action-btn svg{
+ width:18px;height:18px;fill:none;
+ stroke:currentColor;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round
+}
+
+.composer{padding:15px;background:white;border-top:1px solid #eee}
+.inputbox{
+ max-width:850px;margin:auto;display:flex;gap:10px;
+ border:1px solid #ddd;border-radius:16px;padding:10px;background:white;
+ align-items:center
+}
+.inputbox textarea{
+ flex:1;border:0;outline:0;resize:none;min-height:42px;
+ max-height:130px;padding:10px;min-width:0
+}
+.send,.primary{
+ background:#7149df;color:white;border-radius:10px;padding:11px 16px
+}
+.note{text-align:center;color:#999;font-size:11px;margin-top:9px}
+
+.page{max-width:850px;margin:auto}
+.card{background:white;border:1px solid #eee;border-radius:17px;padding:20px;margin:15px 0}
+.card h3{margin-bottom:10px}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.price{font-size:25px;font-weight:bold;color:#7149df;margin:12px 0}
+.secondary{background:#f1edff;color:#6845ce;padding:10px 14px;border-radius:10px}
+.info{color:#777;line-height:1.6;font-size:14px;margin:12px 0}
+
+.back{
+ background:#f1edff;color:#7149df;
+ padding:11px 15px;border-radius:10px;
+ margin-bottom:18px;font-weight:bold
+}
+.back:hover{background:#e8e0ff}
+
+.payment-option{
+ display:flex;align-items:center;gap:15px;width:100%;
+ padding:17px;margin:12px 0;background:white;
+ border:1px solid #eee;border-radius:14px;text-align:left;
+ font-weight:bold;font-size:16px
+}
+.payment-option:hover{border-color:#7149df;background:#f8f5ff}
+.payment-logo{
+ width:100px;height:60px;object-fit:contain;
+ background:white;border-radius:8px;flex-shrink:0;display:block
+}
+.logo-fallback{
+ width:100px;height:60px;display:grid;place-items:center;
+ border-radius:8px;font-size:13px;font-weight:800;flex-shrink:0
+}
+.bkash-fallback{background:#fce9f3;color:#d12070}
+.nagad-fallback{background:#fff0ed;color:#e64b32}
+.other-icon{
+ width:48px;height:48px;border-radius:12px;
+ display:grid;place-items:center;font-size:25px;
+ background:#f2efff;color:#7149df;flex-shrink:0
+}
+.hidden{display:none!important}
+.overlay{display:none}
+
+.usage-track{
+ height:10px;background:#eee;border-radius:20px;
+ overflow:hidden;margin:15px 0
+}
+.usage-fill{
+ height:100%;width:0;background:#7951e2;
+ border-radius:20px;transition:width .3s
+}
+
+/* IMAGE ATTACHMENT */
+.attach-wrap{position:relative;display:flex;align-items:center}
+.attach-btn{
+ width:43px;height:43px;border-radius:12px;
+ background:#f1edff;color:#7149df;font-size:27px;flex-shrink:0
+}
+.attach-menu{
+ position:absolute;bottom:55px;left:0;background:white;
+ border:1px solid #e5e5e5;box-shadow:0 5px 25px #0002;
+ border-radius:14px;padding:8px;width:190px;z-index:10
+}
+.attach-option{
+ display:flex;align-items:center;gap:13px;width:100%;
+ padding:13px;background:transparent;border-radius:9px;
+ text-align:left;color:#333;font-size:15px
+}
+.attach-option:hover{background:#f5f5f5}
+.attach-option svg{
+ width:21px;height:21px;fill:none;stroke:currentColor;
+ stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+ flex-shrink:0
+}
+.image-preview{
+ max-width:850px;margin:0 auto 10px;
+ display:flex;align-items:center;gap:12px;
+ background:#f7f4ff;border-radius:12px;padding:10px
+}
+.image-preview img{
+ width:65px;height:65px;object-fit:cover;border-radius:9px
+}
+.remove-image{
+ margin-left:auto;background:#eee;border-radius:50%;
+ width:30px;height:30px;color:#555
+}
+.message-image{
+ display:block;max-width:230px;max-height:260px;
+ object-fit:contain;border-radius:12px;margin-top:10px
+}
+
+/* DELETE POPUP */
+.delete-overlay{
+ position:fixed;inset:0;background:#0006;
+ display:none;align-items:center;justify-content:center;
+ z-index:1000;padding:20px
+}
+.delete-overlay.show{display:flex}
+.delete-modal{
+ width:100%;max-width:340px;background:white;
+ border-radius:18px;padding:23px;
+ box-shadow:0 10px 40px #0003;
+ animation:popupIn .18s ease
+}
+.delete-modal h3{font-size:19px;margin-bottom:10px}
+.delete-modal p{
+ color:#777;font-size:14px;line-height:1.5;margin-bottom:22px
+}
+.delete-actions{display:flex;gap:10px}
+.delete-actions button{
+ flex:1;padding:12px;border-radius:10px;font-weight:bold
+}
+.delete-confirm{background:#dc3545;color:white}
+.delete-cancel{background:#f1edff;color:#6845ce}
+
+@keyframes popupIn{
+ from{transform:scale(.92);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+
+@media(max-width:700px){
+ .sidebar{
+  position:fixed;left:-280px;top:0;bottom:0;
+  box-shadow:5px 0 25px #0001
+ }
+ .sidebar.open{left:0}
+ .overlay.show{
+  display:block;position:fixed;inset:0;
+  background:#0005;z-index:4
+ }
+ .welcome{margin-top:55px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="delete-overlay" id="deleteOverlay">
+ <div class="delete-modal">
+  <h3>Delete this chat?</h3>
+  <p>This conversation will be permanently removed from your chat history.</p>
+  <div class="delete-actions">
+   <button class="delete-confirm" onclick="confirmDeleteChat()">Remove</button>
+   <button class="delete-cancel" onclick="cancelDeleteChat()">Cancel</button>
+  </div>
+ </div>
+</div>
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">MATRIX</div>
+ <button class="newchat" onclick="newChat()">＋ New Chat</button>
+ <div class="history-title">YOUR CHATS</div>
+ <div class="history" id="history"></div>
+ <button class="sidebtn" id="historyToggle" onclick="toggleAllHistory()">View All Chats ↓</button>
+
+ <div class="profile">
+  <button class="sidebtn" onclick="showPage('membership')">✦ All Membership Plans</button>
+  <button class="sidebtn" onclick="showPage('membership')">♛ Pro Membership</button>
+  <button class="sidebtn" onclick="showPage('membership')">★ Plus Membership</button>
+  <button class="sidebtn" onclick="showPage('usage')">◉ Usage</button>
+  <button class="sidebtn" onclick="showPage('profile')">⚙ Account Settings</button>
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <button class="menu" onclick="toggleSidebar()">☰</button>
+ <div class="topbrand">MATRIX</div>
+ <button class="account" onclick="showPage('profile')">Account</button>
+</header>
+
+<section class="content" id="content">
+ <div class="welcome" id="welcome">
+  <h1>Welcome to <span class="gradient">MATRIX</span></h1>
+  <p>Your intelligent AI assistant. Ask anything and explore new ideas.</p>
+ </div>
+ <div class="messages" id="messages"></div>
+</section>
+
+<div class="composer" id="composer">
+ <div id="imagePreview" class="image-preview hidden">
+  <img id="previewImage" src="" alt="Selected photo">
+  <span>Photo attached</span>
+  <button class="remove-image" onclick="removeSelectedImage()">✕</button>
+ </div>
+
+ <div class="inputbox">
+  <div class="attach-wrap">
+   <button class="attach-btn" onclick="toggleAttachMenu()" aria-label="Attach image">＋</button>
+   <div class="attach-menu hidden" id="attachMenu">
+    <button class="attach-option" onclick="openGallery()">
+     <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="3"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <path d="M21 15l-5-5L5 21"/>
+     </svg>
+     <span>Gallery</span>
+    </button>
+    <button class="attach-option" onclick="openCamera()">
+     <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14 4h-4l-2 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+      <circle cx="12" cy="13" r="3.5"/>
+     </svg>
+     <span>Camera</span>
+    </button>
+   </div>
+  </div>
+
+  <input type="file" id="galleryInput" accept="image/*" hidden onchange="handleImage(event)">
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="handleImage(event)">
+
+  <textarea id="prompt" placeholder="Message MATRIX..." rows="1"
+   onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+  <button class="send" onclick="sendMessage()">➤</button>
+ </div>
+ <div class="note">MATRIX demo version • AI API not connected yet</div>
+</div>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const LIMITS={Free:10000,Pro:15000,Plus:20000};
+const PRICES={
+ Pro:{monthly:499,yearly:5389.20},
+ Plus:{monthly:749,yearly:8629.20}
+};
+const RESET_TIME=12*60*60*1000;
+
+function readStorage(key,fallback){
+ try{
+  const value=localStorage.getItem(key);
+  return value===null?fallback:JSON.parse(value);
+ }catch(error){return fallback}
+}
+function saveStorage(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ }catch(error){
+  alert("Unable to save data. Check browser storage.");
+  return false;
+ }
+}
+
+let chats=readStorage("banglaGPTChats",[]);
+if(!Array.isArray(chats))chats=[];
+
+let activeChatId=null;
+let showAllChats=false;
+let plan=localStorage.getItem("banglaGPTPlan")||"Free";
+if(!LIMITS[plan])plan="Free";
+
+let usage=readStorage("matrixUsage",null);
+let selectedPlan="Pro";
+let selectedPeriod="monthly";
+let selectedImage=null;
+
+const content=document.getElementById("content");
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
+const historyBox=document.getElementById("history");
+const welcome=document.getElementById("welcome");
+const messages=document.getElementById("messages");
+const composer=document.getElementById("composer");
+const promptBox=document.getElementById("prompt");
+
+/* LONG PRESS DELETE */
+
+let pressTimer=null;
+let pressedChatId=null;
+let longPressTriggered=false;
+let suppressClickUntil=0;
+let touchStartX=0;
+let touchStartY=0;
+
+function startChatPress(id){
+ clearTimeout(pressTimer);
+ pressedChatId=id;
+ longPressTriggered=false;
+
+ pressTimer=setTimeout(function(){
+  pressTimer=null;
+  longPressTriggered=true;
+  suppressClickUntil=Date.now()+1000;
+  document.getElementById("deleteOverlay").classList.add("show");
+ },2000);
+}
+
+function stopChatPress(){
+ if(pressTimer!==null){
+  clearTimeout(pressTimer);
+  pressTimer=null;
+ }
+}
+
+function cancelDeleteChat(){
+ stopChatPress();
+ document.getElementById("deleteOverlay").classList.remove("show");
+ pressedChatId=null;
+ longPressTriggered=false;
+ goHome();
+}
+
+function confirmDeleteChat(){
+ if(pressedChatId===null)return;
+
+ const deleteId=pressedChatId;
+ chats=chats.filter(chat=>String(chat.id)!==String(deleteId));
+
+ if(String(activeChatId)===String(deleteId)){
+  activeChatId=null;
+ }
+
+ saveChats();
+ document.getElementById("deleteOverlay").classList.remove("show");
+ pressedChatId=null;
+ longPressTriggered=false;
+
+ renderHistory();
+ renderMessages();
+ goHome();
+}
+
+document.getElementById("deleteOverlay").addEventListener("click",function(event){
+ if(event.target===this)cancelDeleteChat();
+});
+
+/* SIDEBAR */
+
+function closeSidebar(){
+ sidebar.classList.remove("open");
+ overlay.classList.remove("show");
+}
+function toggleSidebar(){
+ sidebar.classList.toggle("open");
+ overlay.classList.toggle("show");
+}
+
+/* STORAGE */
+
+function saveChats(){
+ return saveStorage("banglaGPTChats",chats);
+}
+function currentChat(){
+ return chats.find(c=>String(c.id)===String(activeChatId));
+}
+
+/* HISTORY */
+
+function renderHistory(){
+ historyBox.innerHTML="";
+ const visible=showAllChats?chats:chats.slice(0,5);
+
+ visible.forEach(chat=>{
+  const item=document.createElement("div");
+  item.className="chat-item"+
+   (String(chat.id)===String(activeChatId)?" active":"");
+  item.textContent=chat.title||"New Chat";
+
+  item.addEventListener("touchstart",function(event){
+   const touch=event.touches[0];
+   touchStartX=touch.clientX;
+   touchStartY=touch.clientY;
+   startChatPress(chat.id);
+  },{passive:true});
+
+  item.addEventListener("touchmove",function(event){
+   const touch=event.touches[0];
+   if(Math.abs(touch.clientX-touchStartX)>12||
+      Math.abs(touch.clientY-touchStartY)>12){
+    stopChatPress();
+   }
+  },{passive:true});
+
+  item.addEventListener("touchend",stopChatPress,{passive:true});
+  item.addEventListener("touchcancel",stopChatPress);
+
+  item.addEventListener("mousedown",function(event){
+   if(event.button===0)startChatPress(chat.id);
+  });
+  item.addEventListener("mouseup",stopChatPress);
+  item.addEventListener("mouseleave",stopChatPress);
+
+  item.addEventListener("click",function(){
+   if(longPressTriggered||Date.now()<suppressClickUntil){
+    longPressTriggered=false;
+    return;
+   }
+   openChat(chat.id);
+  });
+
+  historyBox.appendChild(item);
+ });
+
+ const toggle=document.getElementById("historyToggle");
+ toggle.style.display=chats.length>5?"block":"none";
+ toggle.textContent=showAllChats?"Show Latest 5 ↑":"View All Chats ↓";
+}
+
+function toggleAllHistory(){
+ showAllChats=!showAllChats;
+ renderHistory();
+}
+
+function newChat(){
+ const chat={id:Date.now(),title:"New Chat",messages:[]};
+ chats.unshift(chat);
+ activeChatId=chat.id;
+ showAllChats=false;
+ saveChats();
+ renderHistory();
+ renderMessages();
+ welcome.classList.remove("hidden");
+ showHome();
+ closeSidebar();
+}
+
+function openChat(id){
+ activeChatId=id;
+ renderHistory();
+ renderMessages();
+ welcome.classList.add("hidden");
+ showHome();
+ closeSidebar();
+}
+
+function showHome(){
+ content.replaceChildren(welcome,messages);
+ composer.classList.remove("hidden");
+}
+
+function goHome(){
+ showHome();
+ renderHistory();
+ renderMessages();
+
+ if(!currentChat()||!currentChat().messages.length){
+  welcome.classList.remove("hidden");
+ }else{
+  welcome.classList.add("hidden");
+ }
+ closeSidebar();
+}
+
+/* MESSAGE RENDERING + REACTIONS */
+
+function renderMessages(){
+ messages.innerHTML="";
+ const chat=currentChat();
+ if(!chat)return;
+
+ if(!Array.isArray(chat.messages))chat.messages=[];
+
+ chat.messages.forEach((message,index)=>{
+  const div=document.createElement("div");
+  div.className="message "+(message.role==="user"?"user":"bot");
+  div.appendChild(document.createTextNode(message.text||""));
+
+  if(message.image){
+   const img=document.createElement("img");
+   img.src=message.image;
+   img.className="message-image";
+   img.alt="Uploaded photo";
+   div.appendChild(img);
+  }
+
+  if(message.role==="assistant"){
+   const actions=document.createElement("div");
+   actions.className="response-actions";
+
+   // COPY
+   const copy=document.createElement("button");
+   copy.className="action-btn";
+   copy.title="Copy response";
+   copy.setAttribute("aria-label","Copy response");
+   copy.innerHTML=`
+    <svg viewBox="0 0 24 24">
+     <rect x="8" y="8" width="13" height="13" rx="2"/>
+     <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+    </svg>`;
+
+   copy.onclick=()=>{
+    const text=message.text||"";
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(text)
+      .then(()=>{
+       copy.classList.add("selected");
+       copy.title="Copied";
+      })
+      .catch(()=>fallbackCopy(text));
+    }else{
+     fallbackCopy(text);
+    }
+   };
+
+   // LIKE
+   const like=document.createElement("button");
+   like.className="action-btn"+(message.feedback==="like"?" selected":"");
+   like.title="Like response";
+   like.setAttribute("aria-label","Like response");
+   like.innerHTML=`
+    <svg viewBox="0 0 24 24">
+     <path d="M7 10v12H3V10z"/>
+     <path d="M7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>
+    </svg>`;
+
+   like.onclick=()=>{
+    message.feedback=message.feedback==="like"?null:"like";
+    saveChats();
+    renderMessages();
+   };
+
+   // DISLIKE
+   const dislike=document.createElement("button");
+   dislike.className="action-btn"+(message.feedback==="dislike"?" selected":"");
+   dislike.title="Dislike response";
+   dislike.setAttribute("aria-label","Dislike response");
+   dislike.innerHTML=`
+    <svg viewBox="0 0 24 24">
+     <path d="M7 14V2H3v12z"/>
+     <path d="M7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7"/>
+    </svg>`;
+
+   dislike.onclick=()=>{
+    message.feedback=message.feedback==="dislike"?null:"dislike";
+    saveChats();
+    renderMessages();
+   };
+
+   actions.append(copy,like,dislike);
+   div.appendChild(actions);
+  }
+
+  messages.appendChild(div);
+ });
+
+ content.scrollTop=content.scrollHeight;
+}
+
+function fallbackCopy(text){
+ const area=document.createElement("textarea");
+ area.value=text;
+ area.style.position="fixed";
+ area.style.opacity="0";
+ document.body.appendChild(area);
+ area.select();
+ try{
+  document.execCommand("copy");
+  alert("Response copied!");
+ }catch(error){
+  alert("Copy failed. Please copy manually.");
+ }
+ area.remove();
+}
+
+/* IMAGE ATTACHMENT */
+
+function toggleAttachMenu(){
+ document.getElementById("attachMenu").classList.toggle("hidden");
+}
+function openGallery(){
+ document.getElementById("attachMenu").classList.add("hidden");
+ document.getElementById("galleryInput").click();
+}
+function openCamera(){
+ document.getElementById("attachMenu").classList.add("hidden");
+ document.getElementById("cameraInput").click();
+}
+function handleImage(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  event.target.value="";
+  return;
+ }
+ if(file.size>15*1024*1024){
+  alert("Image is too large. Choose an image under 15 MB.");
+  event.target.value="";
+  return;
+ }
+
+ const imageURL=URL.createObjectURL(file);
+ const image=new Image();
+
+ image.onload=function(){
+  const canvas=document.createElement("canvas");
+  const maxSize=1200;
+  let width=image.width;
+  let height=image.height;
+
+  if(width>maxSize||height>maxSize){
+   const scale=Math.min(maxSize/width,maxSize/height);
+   width=Math.round(width*scale);
+   height=Math.round(height*scale);
+  }
+
+  canvas.width=width;
+  canvas.height=height;
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(image,0,0,width,height);
+
+  selectedImage=canvas.toDataURL("image/jpeg",0.75);
+  document.getElementById("previewImage").src=selectedImage;
+  document.getElementById("imagePreview").classList.remove("hidden");
+  URL.revokeObjectURL(imageURL);
+ };
+
+ image.onerror=function(){
+  URL.revokeObjectURL(imageURL);
+  alert("Could not load this image.");
+ };
+
+ image.src=imageURL;
+ event.target.value="";
+}
+
+function removeSelectedImage(){
+ selectedImage=null;
+ document.getElementById("imagePreview").classList.add("hidden");
+ document.getElementById("previewImage").src="";
+}
+
+/* USAGE SYSTEM */
+
+function initUsage(){
+ const valid=usage&&typeof usage.start==="number"&&
+  Number.isFinite(usage.start)&&Date.now()>=usage.start&&
+  Date.now()-usage.start<RESET_TIME;
+
+ if(!valid){
+  usage={start:Date.now(),count:0};
+  saveStorage("matrixUsage",usage);
+ }
+ usage.count=Math.max(0,Number(usage.count)||0);
+ return usage;
+}
+
+function recordUsage(amount){
+ initUsage();
+ usage.count+=Math.max(0,Number(amount)||0);
+ saveStorage("matrixUsage",usage);
+ updateUsageDisplay();
+}
+
+function updateUsageDisplay(){
+ initUsage();
+ const limit=LIMITS[plan]||LIMITS.Free;
+ const count=usage.count;
+ const percentage=Math.min(100,count/limit*100);
+ const text=document.getElementById("usageText");
+ const bar=document.getElementById("usageBar");
+ const remaining=document.getElementById("usageRemaining");
+ const reset=document.getElementById("usageReset");
+
+ if(text)text.textContent=count.toLocaleString()+" / "+limit.toLocaleString()+" characters";
+ if(bar)bar.style.width=percentage+"%";
+ if(remaining)remaining.textContent=Math.max(0,limit-count).toLocaleString()+" characters remaining";
+
+ if(reset){
+  const left=Math.max(0,RESET_TIME-(Date.now()-usage.start));
+  const hours=Math.floor(left/3600000);
+  const minutes=Math.floor((left%3600000)/60000);
+  reset.textContent="Resets in "+hours+"h "+minutes+"m";
+ }
+}
+
+/* CHAT SENDING */
+
+function sendMessage(){
+ const text=promptBox.value.trim();
+ if(!text&&!selectedImage)return;
+
+ initUsage();
+ const limit=LIMITS[plan]||LIMITS.Free;
+
+ if(usage.count>=limit){
+  alert("Your "+plan+" usage limit has been reached. Please wait for the 12-hour reset.");
+  return;
+ }
+
+ if(!currentChat())newChat();
+ const chat=currentChat();
+ const messageText=text||"Please analyze this image.";
+
+ const reply=selectedImage
+  ?"I received your image! However, MATRIX Vision AI is not connected yet. Connect a vision-capable AI backend to analyze photos."
+  :"Hello! I am MATRIX. This is currently a demo response. Connect an AI API in a future lesson to enable real AI conversations.";
+
+ chat.messages.push({role:"user",text:messageText,image:selectedImage||null});
+
+ if(chat.messages.length===1)chat.title=messageText.slice(0,35);
+
+ chat.messages.push({role:"assistant",text:reply,feedback:null});
+ recordUsage(messageText.length+reply.length);
+
+ promptBox.value="";
+ removeSelectedImage();
+ welcome.classList.add("hidden");
+ saveChats();
+ renderMessages();
+ renderHistory();
+}
+
+/* PAGE NAVIGATION */
+
+function showPage(page){
+ closeSidebar();
+ composer.classList.add("hidden");
+ welcome.classList.add("hidden");
+ messages.innerHTML="";
+ content.innerHTML="";
+
+ if(page==="membership")renderMembershipPage();
+ if(page==="payment")renderPaymentPage();
+ if(page==="usage")renderUsagePage();
+ if(page==="profile")renderProfilePage();
+}
+
+function pageBackButton(){
+ return `<button class="back" onclick="goHome()">← Back to Home</button>`;
+}
+
+/* MEMBERSHIP */
+
+function renderMembershipPage(){
+ content.innerHTML=`
+ <div class="page">
+  ${pageBackButton()}
+  <h2>✦ MATRIX Membership</h2>
+  <p class="info">Choose a plan that works for you.</p>
+  <div style="margin:18px 0">
+   <button class="secondary" onclick="renderPlans('monthly')">Monthly</button>
+   <button class="secondary" onclick="renderPlans('yearly')">Yearly (10% off)</button>
+  </div>
+  <div class="plan-grid" id="plans"></div>
+ </div>`;
+ renderPlans("monthly");
+}
+
+function renderPlans(period){
+ selectedPeriod=period;
+ const box=document.getElementById("plans");
+ if(!box)return;
+ box.innerHTML="";
+
+ ["Free","Pro","Plus"].forEach(name=>{
+  const price=name==="Free"?0:PRICES[name][period];
+  const card=document.createElement("div");
+  card.className="card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=name;
+  const amount=document.createElement("div");
+  amount.className="price";
+  amount.textContent=name==="Free"?"Free":"৳"+price.toFixed(2);
+  const limit=document.createElement("p");
+  limit.textContent=LIMITS[name].toLocaleString()+" characters per 12 hours";
+  const button=document.createElement("button");
+  button.className="primary";
+  button.textContent=name==="Free"?"Use Free":"Buy "+name;
+  button.onclick=()=>selectPlan(name,period);
+  card.append(heading,amount,limit,button);
+  box.appendChild(card);
+ });
+}
+
+function selectPlan(name,period){
+ if(name==="Free"){
+  plan="Free";
+  try{localStorage.setItem("banglaGPTPlan","Free");}
+  catch(error){alert("Could not save plan.");return;}
+  alert("Free plan selected.");
+  showPage("membership");
+  return;
+ }
+ selectedPlan=name;
+ selectedPeriod=period;
+ showPage("payment");
+}
+
+/* PAYMENT */
+
+function paymentLogo(name,url,fallbackClass){
+ const img=document.createElement("img");
+ img.className="payment-logo";
+ img.src=url;
+ img.alt=name+" logo";
+ img.onerror=()=>{
+  img.onerror=null;
+  const fallback=document.createElement("span");
+  fallback.className="logo-fallback "+fallbackClass;
+  fallback.textContent=name;
+  img.replaceWith(fallback);
+ };
+ return img;
+}
+
+function renderPaymentPage(){
+ const price=PRICES[selectedPlan][selectedPeriod];
+ content.innerHTML=`
+ <div class="page">
+  <button class="back" onclick="showPage('membership')">← Back to Memberships</button>
+  <h2>Choose Payment Method</h2>
+  <p class="info">Selected plan: <b>${selectedPlan}</b></p>
+  <p class="info">Billing: ${selectedPeriod}</p>
+  <div class="card">
+   <h3>Total: ৳${price.toFixed(2)}</h3>
+   <p class="info">Select your payment method below.</p>
+   <button class="payment-option" id="nagadButton">
+    <span id="nagadLogo"></span><span>Nagad</span><span style="margin-left:auto">›</span>
+   </button>
+   <button class="payment-option" id="bkashButton">
+    <span id="bkashLogo"></span><span>bKash</span><span style="margin-left:auto">›</span>
+   </button>
+   <button class="payment-option" onclick="choosePayment('Others')">
+    <span class="other-icon">＋</span><span>Others</span><span style="margin-left:auto">›</span>
+   </button>
+  </div>
+  <p class="info">Demo only. No payment is collected and no paid membership is activated.</p>
+ </div>`;
+
+ document.getElementById("nagadLogo").appendChild(paymentLogo(
+  "Nagad","https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/nagad.png","nagad-fallback"
+ ));
+ document.getElementById("bkashLogo").appendChild(paymentLogo(
+  "bKash","https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png","bkash-fallback"
+ ));
+ document.getElementById("nagadButton").onclick=()=>choosePayment("Nagad");
+ document.getElementById("bkashButton").onclick=()=>choosePayment("bKash");
+}
+
+function choosePayment(method){
+ alert("You selected "+method+". This is a demo only. No payment has been made and your membership has not been activated.");
+}
+
+/* USAGE PAGE */
+
+function renderUsagePage(){
+ content.innerHTML=`
+ <div class="page">
+  ${pageBackButton()}
+  <h2>Your Usage</h2>
+  <div class="card">
+   <h3>${plan} Plan</h3>
+   <p id="usageText"></p>
+   <div class="usage-track"><div class="usage-fill" id="usageBar"></div></div>
+   <p id="usageRemaining" class="info"></p>
+   <p id="usageReset" class="info"></p>
+   <p class="info">Usage allowance resets every 12 hours.</p>
+  </div>
+ </div>`;
+ updateUsageDisplay();
+}
+
+/* ACCOUNT */
+
+function renderProfilePage(){
+ const nickname=localStorage.getItem("matrixNickname")||"Guest";
+ content.innerHTML=`
+ <div class="page">
+  ${pageBackButton()}
+  <h2>Account Settings</h2>
+  <div class="card">
+   <h3>Profile</h3>
+   <p>Nickname: <b id="nicknameDisplay"></b></p>
+   <button class="secondary" onclick="changeNickname()">Change nickname</button>
+  </div>
+  <div class="card">
+   <h3>Demo Account</h3>
+   <button class="secondary" onclick="accountPage()">Login / Sign up / Switch account</button>
+  </div>
+ </div>`;
+ document.getElementById("nicknameDisplay").textContent=nickname;
+}
+
+function changeNickname(){
+ const nick=prompt("Enter your nickname:");
+ if(nick&&nick.trim()){
+  try{localStorage.setItem("matrixNickname",nick.trim());}
+  catch(error){alert("Could not save nickname.");return;}
+  alert("Nickname updated!");
+  renderProfilePage();
+ }
+}
+
+function accountPage(){
+ alert("Login and signup are currently demo-only. Real accounts require a secure backend.");
+}
+
+function setupAccount(){
+ let nickname=localStorage.getItem("matrixNickname");
+ if(!nickname){
+  nickname=prompt("Welcome to MATRIX! What should we call you?");
+  if(nickname&&nickname.trim()){
+   try{localStorage.setItem("matrixNickname",nickname.trim());}
+   catch(error){console.warn(error);}
+  }
+ }
+ if(nickname&&nickname.trim()){
+  welcome.querySelector("h1").textContent="Welcome to MATRIX, "+nickname.trim()+"!";
+ }
+}
+
+/* SWIPE NAVIGATION */
+
+let swipeStartX=0;
+document.addEventListener("touchstart",event=>{
+ swipeStartX=event.changedTouches[0].screenX;
+},{passive:true});
+
+document.addEventListener("touchend",event=>{
+ const endX=event.changedTouches[0].screenX;
+ const difference=endX-swipeStartX;
+ if(difference>90&&swipeStartX<45&&!sidebar.classList.contains("open"))toggleSidebar();
+ if(difference< -90)closeSidebar();
+},{passive:true});
+
+/* START MATRIX */
+
+setupAccount();
+renderHistory();
+initUsage();
+
+if(chats.length>0){
+ activeChatId=chats[0].id;
+ renderHistory();
+ renderMessages();
+ welcome.classList.add("hidden");
+}else{
+ welcome.classList.remove("hidden");
+}
+</script>
+</body>
+</html>
